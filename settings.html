@@ -1,0 +1,37 @@
+<div id="wgp-settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b>Gemini Prefill · Wani</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content">
+            <div class="wgp-content">
+                <p class="wgp-hint">Передаёт начало ответа как результат инструмента, чтобы Gemini мог его продолжить. Работает с текущим пресетом.</p>
+                <label class="checkbox_label"><input type="checkbox" data-wgp-key="enabled"> Включить расширение</label>
+                <label for="wgp-source">Откуда брать начало ответа</label>
+                <select id="wgp-source" class="text_pole" data-wgp-key="source">
+                    <option value="custom">Из поля ниже</option>
+                    <option value="native">Из Start Reply With в Таверне</option>
+                </select>
+                <label for="wgp-prefill">Начало ответа</label>
+                <textarea id="wgp-prefill" class="text_pole" data-wgp-key="prefill" rows="5" placeholder="Текст, который модель должна продолжить..."></textarea>
+                <small id="wgp-count" class="wgp-hint">0 символов</small>
+                <small class="wgp-hint">Можно использовать {{char}}, {{user}} и другие макросы. В режиме «Из поля ниже» оставь Start Reply With пустым, чтобы не задавать два начала одновременно.</small>
+                <details>
+                    <summary>Дополнительные настройки</summary>
+                    <div class="wgp-extra">
+                        <label for="wgp-before">Дополнительный текст ассистента перед инструментом</label>
+                        <textarea id="wgp-before" class="text_pole" data-wgp-key="beforeTool" rows="3" placeholder="Необязательно. Пустое поле ничего не добавляет."></textarea>
+                        <label class="checkbox_label"><input type="checkbox" data-wgp-key="signature"> Добавлять стандартную заглушку подписи Gemini</label>
+                        <small class="wgp-hint">Помогает API принять добавленный вызов инструмента. Фильтры содержимого эта настройка не отключает.</small>
+                        <label class="checkbox_label"><input type="checkbox" data-wgp-key="includeContinue"> Применять к продолжению ответа</label>
+                        <label class="checkbox_label"><input type="checkbox" data-wgp-key="includeQuiet"> Применять к фоновым запросам: резюме, память и другие</label>
+                        <label class="checkbox_label"><input type="checkbox" data-wgp-key="includeImpersonate"> Применять к генерации за пользователя</label>
+                        <label class="checkbox_label"><input type="checkbox" data-wgp-key="debug"> Писать диагностику в консоль без текста переписки</label>
+                    </div>
+                </details>
+                <p id="wgp-status" data-kind="idle" role="status" aria-live="polite">Ожидаю запрос.</p>
+            </div>
+        </div>
+    </div>
+</div>

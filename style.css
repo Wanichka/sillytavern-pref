@@ -1,0 +1,25 @@
+#wgp-settings .wgp-content,
+#wgp-settings .wgp-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 0;
+}
+#wgp-settings .wgp-hint {
+    opacity: 0.8;
+    line-height: 1.45;
+    margin: 0;
+}
+#wgp-settings textarea { resize: vertical; min-height: 70px; }
+#wgp-settings textarea:disabled { opacity: 0.55; }
+#wgp-settings .checkbox_label { align-items: center; gap: 8px; }
+#wgp-settings summary { cursor: pointer; padding: 8px 0; }
+#wgp-settings #wgp-status {
+    border-left: 3px solid var(--SmartThemeBorderColor, #888);
+    padding: 8px 10px;
+    margin: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+#wgp-settings #wgp-status[data-kind="success"] { border-left-color: #69b789; }
+#wgp-settings #wgp-status[data-kind="error"] { border-left-color: #e58181; }
