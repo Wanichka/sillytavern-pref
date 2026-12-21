@@ -65,4 +65,38 @@ test('SillyTavern hook respects settings, parser and message id',async()=>{
     listeners.reply(1,'normal');
     assert.equal(ctx.chat[1].mes,post);
     assert.equal(paints,1);
+    ctx.chat=[{is_user:true, mes:'OOC: test'},fixture('OOC: OK')];
+    listeners.reply(1,'normal');
+    assert.equal(ctx.chat[1].mes,'OOC: OK');
+    assert.equal(paints,2);
+});
+
+test('explicit OOC replies need no infoblock and preserve the active swipe', () => {
+    for (const type of ['normal','swipe','regenerate']) {
+        const raw = 'OOC: Ответ.\n\n1. Подробности про <char_stats>.';
+        const m = fixture(raw);
+        const prev = {is_user:true, mes:' оос: вопрос'};
+        assert.equal(recoverPost(m,type,prev),true);
+        assert.equal(m.mes,raw);
+        assert.deepEqual(m.swipes,['keep',raw]);
+        assert.equal(m.extra.reasoning,undefined);
+        assert.equal(m.swipe_info[1].extra.reasoning,undefined);
+        assert.equal(recoverPost(m,type,prev),false);
+    }
+});
+
+test('reject unrelated, mixed, native and nonempty OOC messages', () => {
+    const prev = {is_user:true,mes:'OOC: question'};
+    for (const [user,raw,change] of [
+        [undefined], [{...prev,is_system:true}], [{...prev,is_user:false}], [{...prev,mes:'ordinary OOC: mention'}],
+        [prev,'OOC: '], [prev,'checklist\nOOC: answer'], [prev,'OOC: - **Event Check: x**'],
+        [prev,'OOC: answer\n<scene_prep>'], [prev,'OOC: answer',m=>m.extra.reasoning_type='native'],
+        [prev,'OOC: answer',m=>m.mes='visible']
+    ]) {
+        const m=fixture(raw ?? 'OOC: answer');
+        change?.(m);
+        const before=structuredClone(m);
+        assert.equal(recoverPost(m,'normal',user),false);
+        assert.deepEqual(m,before);
+    }
 });

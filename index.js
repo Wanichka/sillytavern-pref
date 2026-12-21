@@ -125,7 +125,7 @@ function onReply(id, type) {
         const parser = ctx.powerUserSettings?.reasoning;
         if (!parser?.auto_parse || parser.prefix !== '<scene_prep>' || parser.suffix !== '</scene_prep>') return;
         const message = ctx.chat[id];
-        if (!recoverPost(message, type)) return;
+        if (!recoverPost(message, type, ctx.chat[id - 1])) return;
         ctx.updateMessageBlock(id, message);
         setStatus('success', 'Пост восстановлен из «Размышлений».');
     } catch (error) {
