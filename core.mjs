@@ -3,6 +3,7 @@ export const TOOL_NAME = 'gemini_prefill';
 export const SIGNATURE_PLACEHOLDER = 'skip_thought_signature_validator';
 export const DEFAULTS = Object.freeze({
     enabled: true,
+    recoverPosts: true,
     source: 'custom',
     prefill: '',
     beforeTool: '',

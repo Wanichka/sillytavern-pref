@@ -8,6 +8,8 @@
             <div class="wgp-content">
                 <p class="wgp-hint">Передаёт начало ответа как результат инструмента, чтобы Gemini мог его продолжить. Работает с текущим пресетом.</p>
                 <label class="checkbox_label"><input type="checkbox" data-wgp-key="enabled"> Включить расширение</label>
+                <label class="checkbox_label"><input type="checkbox" data-wgp-key="recoverPosts"> Возвращать пост из «Размышлений» при пустом ответе</label>
+                <small class="wgp-hint">Только новые ответы Gemini с полным инфоблоком и разметкой &lt;scene_prep&gt;. Старые свайпы не меняются.</small>
                 <label for="wgp-source">Откуда брать начало ответа</label>
                 <select id="wgp-source" class="text_pole" data-wgp-key="source">
                     <option value="custom">Из поля ниже</option>

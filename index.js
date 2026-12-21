@@ -1,4 +1,5 @@
 import { applyPrefill, DEFAULTS, getSkipReason, normalizeSettings } from './core.mjs';
+import { recoverPost } from './recovery.mjs';
 
 const SETTINGS_KEY = 'gemini_prefill';
 const ROOT_ID = 'wgp-settings';
@@ -116,9 +117,26 @@ async function mountPanel() {
     return panelPromise;
 }
 
+function onReply(id, type) {
+    try {
+        const ctx = SillyTavern.getContext();
+        const settings = getSettings();
+        if (!settings.enabled || !settings.recoverPosts || id !== ctx.chat.length - 1) return;
+        const parser = ctx.powerUserSettings?.reasoning;
+        if (!parser?.auto_parse || parser.prefix !== '<scene_prep>' || parser.suffix !== '</scene_prep>') return;
+        const message = ctx.chat[id];
+        if (!recoverPost(message, type)) return;
+        ctx.updateMessageBlock(id, message);
+        setStatus('success', 'Пост восстановлен из «Размышлений».');
+    } catch (error) {
+        console.warn('[Gemini Prefill] Ошибка восстановления поста:', error.name);
+    }
+}
+
 function register() {
     const ctx = SillyTavern.getContext();
     ctx.eventSource.makeLast(ctx.eventTypes.CHAT_COMPLETION_SETTINGS_READY, handleRequest);
+    ctx.eventSource.makeFirst(ctx.eventTypes.MESSAGE_RECEIVED, onReply);
 }
 
 getSettings();
