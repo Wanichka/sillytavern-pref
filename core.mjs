@@ -115,7 +115,13 @@ export function applyPrefill(request, rawSettings, inputs = {}) {
         { role: 'assistant', content: '', tool_calls: [call] },
         { role: 'tool', name: TOOL_NAME, tool_call_id: id, content: prefill },
     );
-    request.messages = messages;
+        request.messages = messages;
+
+    // Suppress native reasoning output without changing reasoning effort.
+    if (prefill.includes('<scene_prep>')) {
+        request.include_reasoning = false;
+    }
+
     const upgraded = TOOL_PROCESSING[request.custom_prompt_post_processing];
     if (upgraded) request.custom_prompt_post_processing = upgraded;
     return { applied: true, model: request.model, type, source, chars: prefill.length, replacedNative };
