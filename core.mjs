@@ -4,6 +4,7 @@ export const SIGNATURE_PLACEHOLDER = 'skip_thought_signature_validator';
 export const DEFAULTS = Object.freeze({
     enabled: true,
     recoverPosts: true,
+    backgroundSummaries: false,
     source: 'custom',
     prefill: '',
     beforeTool: '',
@@ -117,12 +118,18 @@ export function applyPrefill(request, rawSettings, inputs = {}) {
     );
         request.messages = messages;
 
-    // Suppress native reasoning output without changing reasoning effort.
+    // Gemini streaming parser ignores thought parts when the UI setting is off.
+    let summaryMode = 'off';
     if (prefill.includes('<scene_prep>')) {
-        request.include_reasoning = false;
+        if (settings.backgroundSummaries && NORMAL_TYPES.has(type)) {
+            if (!['makersuite', 'vertexai'].includes(source) || request.stream !== true) summaryMode = 'unsupported';
+            else if (inputs.showThoughts !== false) summaryMode = 'visible';
+            else summaryMode = 'requested';
+        }
+        request.include_reasoning = summaryMode === 'requested';
     }
 
     const upgraded = TOOL_PROCESSING[request.custom_prompt_post_processing];
     if (upgraded) request.custom_prompt_post_processing = upgraded;
-    return { applied: true, model: request.model, type, source, chars: prefill.length, replacedNative };
+    return { applied: true, model: request.model, type, source, chars: prefill.length, replacedNative, summaryMode };
 }

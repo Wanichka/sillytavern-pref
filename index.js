@@ -57,10 +57,13 @@ function handleRequest(request) {
         // Resolve macros once, before changing anything in the request.
         const prefill = ctx.substituteParams(String(raw ?? ''));
         const beforeTool = ctx.substituteParams(settings.beforeTool);
-        const result = applyPrefill(request, settings, { prefill, beforeTool });
+        const result = applyPrefill(request, settings, { prefill, beforeTool, showThoughts: ctx.chatCompletionSettings?.show_thoughts });
         setStatus(result.applied ? 'success' : 'idle', result.applied
             ? `Применено к ${result.model}: ${result.chars} символов. Это подтверждение изменения запроса, а не ответа API.`
             : (SKIP_TEXT[result.reason] ?? 'Запрос отправлен без изменений.'));
+        if (result.summaryMode === 'requested') setStatus('success', 'Prefill применён. Фоновые сводки запрошены. Получение зависит от прокси.');
+        if (result.summaryMode === 'visible') setStatus('idle', 'Prefill применён без сводок. Сними «Запрашивать рассуждения» в настройках Таверны.');
+        if (result.summaryMode === 'unsupported') setStatus('idle', 'Prefill применён без сводок. Нужен стриминг через AI Studio или Vertex AI.');
         if (settings.debug) console.debug('[Gemini Prefill]', result);
     } catch (error) {
         setStatus('error', 'Не удалось подготовить начало ответа. Проверь консоль браузера.');
